@@ -105,22 +105,18 @@ for i, nodeName in enumerate(nodeList):
     fpga.SubNodeOf(host)
 
     # Reference the same host eth3 interface from each VLAN link.
-    host_iface1 = host.addInterface()
-    host_iface1.component_id = "eth2"
-    host_iface2 = host.addInterface()
-    host_iface2.component_id = "eth3"
-    localLink = lanA if i == 0 else lanB
-    localLink.addInterface(host_iface1)
-    lanTransit.addInterface(host_iface2)
+        storage_iface = host.addInterface()
+    storage_iface.component_id = "eth2"  # 40G storage NIC
+
+    router_iface = host.addInterface()
+    router_iface.component_id = "eth3"   # 100G software P4 router port
+
+    local_link = lanA if i == 0 else lanB
+    local_link.addInterface(storage_iface)
+    local_link.addInterface(router_iface)
+    lanTransit.addInterface(router_iface)
+
     for link in testLinks:
-        link.addInterface(host_iface2)
-
-    fpga_iface1 = fpga.addInterface()
-    fpga_iface1.component_id = "eth0"
-    localLink.addInterface(fpga_iface1)
-
-    fpga_iface2 = fpga.addInterface()
-    fpga_iface2.component_id = "eth1"
-    localLink.addInterface(fpga_iface2)
+        link.addInterface(router_iface)
 
 pc.printRequestRSpec(request)
