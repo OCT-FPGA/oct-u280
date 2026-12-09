@@ -116,7 +116,8 @@ for nodeName, local_link in zip(nodeList, [lanA, lanB]):
     router_iface = host.addInterface("router")
     router_iface.component_id = "eth3"  # 100G
 
-    local_link.addInterface(storage_iface)
+    storage_link = lanB if local_link is lanA else lanA
+    storage_link.addInterface(storage_iface)
     local_link.addInterface(router_iface)
     lanTransit.addInterface(router_iface)
 
