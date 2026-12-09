@@ -119,4 +119,12 @@ for i, nodeName in enumerate(nodeList):
     for link in testLinks:
         link.addInterface(router_iface)
 
+    fpga_local = fpga.addInterface()
+    fpga_local.component_id = "eth0"
+    local_link.addInterface(fpga_local)
+
+    fpga_transit = fpga.addInterface()
+    fpga_transit.component_id = "eth1"
+    lanTransit.addInterface(fpga_transit)
+
 pc.printRequestRSpec(request)
