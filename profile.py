@@ -66,9 +66,9 @@ pc.verifyParameters()
 lanA = request.Link("link1", "vlan")
 lanB = request.Link("link2", "vlan")
 lanTransit = request.Link("link3", "vlan")
-lanHostTransit = request.Link("link4", "vlan")
+# lanHostTransit = request.Link("link4", "vlan")
 # CloudLab allocates the VLAN tags for the baseline and test links.
-for link in (lanA, lanB, lanTransit, lanHostTransit):
+for link in (lanA, lanB, lanTransit):
     link.link_multiplexing = True
     link.best_effort = True
 
@@ -105,11 +105,13 @@ for i, nodeName in enumerate(nodeList):
     fpga.SubNodeOf(host)
 
     # Reference the same host eth3 interface from each VLAN link.
+    host_iface1 = host.addInterface()
+    host_iface1.component_id = "eth2"
     host_iface2 = host.addInterface()
     host_iface2.component_id = "eth3"
     localLink = lanA if i == 0 else lanB
-    localLink.addInterface(host_iface2)
-    lanHostTransit.addInterface(host_iface2)
+    localLink.addInterface(host_iface1)
+    lanTransit.addInterface(host_iface2)
     for link in testLinks:
         link.addInterface(host_iface2)
 
@@ -119,6 +121,6 @@ for i, nodeName in enumerate(nodeList):
 
     fpga_iface2 = fpga.addInterface()
     fpga_iface2.component_id = "eth1"
-    lanTransit.addInterface(fpga_iface2)
+    localLink.addInterface(fpga_iface2)
 
 pc.printRequestRSpec(request)
