@@ -131,7 +131,7 @@ install_config_fpga() {
 
 install_libs() {
     echo "Installing libs."
-    sudo $VITIS_BASE_PATH/$TOOLVERSION/scripts/installLibs.sh
+    sudo $LIBS_PATH/$TOOLVERSION/installLibs.sh
 }
 
 disable_pcie_fatal_error() {
@@ -139,7 +139,12 @@ disable_pcie_fatal_error() {
     sudo $BASE_DIR/tools/u280/pcie_disable_fatal.sh $PCI_ADDR
 }
 
+source_vitis() {
+    sudo bash -c "echo 'source /proj/octfpga-PG0/tools/Xilinx/Vitis/$TOOLVERSION/settings64.sh' >> /etc/profile"
+}
+
 BASE_DIR="/fpga"
+LIBS_PATH="$BASE_DIR/tools/u280/libs"
 XRT_BASE_PATH="$BASE_DIR/tools/u280/deployment/xrt"
 SHELL_BASE_PATH="$BASE_DIR/tools/u280/deployment/shell"
 XBFLASH_BASE_PATH="$BASE_DIR/tools/u280/xbflash"
@@ -185,13 +190,15 @@ else
     fi
 fi
 
-#install_libs
+install_libs
 # Disable PCIe fatal error reporting
 disable_pcie_fatal_error 
 install_config_fpga
 install_u280_dev_platform
 
+
 if [ "$WORKFLOW" = "Vitis" ] ; then
+    source_vitis
     check_shellpkg
     if [ $? == 0 ]; then
         echo "Shell is already installed."
