@@ -114,16 +114,42 @@ for nodeName in nodeList:
 
     #host_iface1 = host.addInterface()
     #host_iface1.component_id = "eth2"
-    #host_iface1.addAddress(pg.IPv4Address("192.168.40." + str(i+30), "255.255.255.0")) 
-    host_iface2 = host.addInterface()
-    host_iface2.component_id = "eth3"
-    host_iface2.addAddress(pg.IPv4Address("192.168.40." + str(i+40), "255.255.255.0")) 
+    #
+    # Replace with actual component IDs of hosts with 100G NICs
+    hosts_with_100g = [
+        "host1",
+        "host2",
+        "host3"
+    ]
+    
+    host_iface = host.addInterface()
+    
+    if host.component_id in hosts_with_100g:
+        host_iface.component_id = "eth3"
+        host_iface.addAddress(
+            pg.IPv4Address("192.168.40." + str(i+40), "255.255.255.0")
+        )
+    else:
+        host_iface.component_id = "eth2"
+        host_iface.addAddress(
+            pg.IPv4Address("192.168.40." + str(i+30), "255.255.255.0")
+        )
+    
     fpga_iface1 = fpga.addInterface()
     fpga_iface1.component_id = "eth0"
-    fpga_iface1.addAddress(pg.IPv4Address("192.168.40." + str(i+10), "255.255.255.0"))
+    fpga_iface1.addAddress(
+        pg.IPv4Address("192.168.40." + str(i+10), "255.255.255.0")
+    )
+    
     fpga_iface2 = fpga.addInterface()
     fpga_iface2.component_id = "eth1"
-    fpga_iface2.addAddress(pg.IPv4Address("192.168.40." + str(i+20), "255.255.255.0"))
+    fpga_iface2.addAddress(
+        pg.IPv4Address("192.168.40." + str(i+20), "255.255.255.0")
+    )
+    
+    vlan.addInterface(host_iface)
+    vlan.addInterface(fpga_iface1)
+    vlan.addInterface(fpga_iface2)  
     
     lan.addInterface(fpga_iface1)
     lan.addInterface(fpga_iface2)
