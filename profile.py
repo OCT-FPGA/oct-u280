@@ -111,13 +111,6 @@ for nodeName in nodeList:
 
     # Secret sauce.
     fpga.SubNodeOf(host)
-    # Reference the same host eth3 interface from each VLAN link.
-    host_iface2 = host.addInterface()
-    host_iface2.component_id = "eth3"
-    localLink = lanA if i == 0 else lanB
-    localLink.addInterface(host_iface2)
-    lanHostTransit.addInterface(host_iface2)
-
 
     host_iface1 = host.addInterface()
     host_iface1.component_id = "eth2"
@@ -134,17 +127,6 @@ for nodeName in nodeList:
     lan.addInterface(host_iface1)
   
     i+=1
-    localLink.addInterface(fpga_iface1)
-    lanHostTransit.addInterface(fpga_iface1)
-    for link in testLinks:
-        link.addInterface(fpga_iface1)
-
-    fpga_iface2 = fpga.addInterface()
-    fpga_iface2.component_id = "eth1"
-    lanTransit.addInterface(fpga_iface2)
-    lanHostTransit.addInterface(fpga_iface2)
-    for link in testLinks:
-        link.addInterface(fpga_iface2)
 
 # Print Request RSpec
 pc.printRequestRSpec(request)
